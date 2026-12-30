@@ -2,15 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-function resolveBase() {
-  const repo = process.env.GITHUB_REPOSITORY?.split('/')[1]
-  if (!repo || repo.toLowerCase().endsWith('.github.io')) {
-    return '/'
-  }
-  return `/${repo}/`
-}
-
-export default defineConfig({
-  base: resolveBase(),
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/MyPortfolio/' : '/',
   plugins: [react(), tailwindcss()],
-})
+}))
