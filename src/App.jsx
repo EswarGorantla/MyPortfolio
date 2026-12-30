@@ -1,21 +1,31 @@
 import { MotionConfig } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { About } from './components/About'
-import { Certifications } from './components/Certifications'
-import { Contact } from './components/Contact'
-import { Education } from './components/Education'
-import { Footer } from './components/Footer'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Hero } from './components/Hero'
-import { Leadership } from './components/Leadership'
 import { Navbar } from './components/Navbar'
-import { Projects } from './components/Projects'
-import { ResumeModal } from './components/ResumeModal'
-import { Skills } from './components/Skills'
 import { AmbientBackground } from './components/ui/AmbientBackground'
 import { CustomCursor } from './components/ui/CustomCursor'
 import { ScrollProgress } from './components/ui/ScrollProgress'
 import { Toast } from './components/ui/Toast'
 import { NAV_ITEMS, PROFILE } from './data/portfolio'
+
+// Lazy-load below-the-fold sections & modal to keep initial paint fast
+const About = lazy(() => import('./components/About').then((m) => ({ default: m.About })))
+const Skills = lazy(() => import('./components/Skills').then((m) => ({ default: m.Skills })))
+const Projects = lazy(() => import('./components/Projects').then((m) => ({ default: m.Projects })))
+const Education = lazy(() =>
+  import('./components/Education').then((m) => ({ default: m.Education })),
+)
+const Certifications = lazy(() =>
+  import('./components/Certifications').then((m) => ({ default: m.Certifications })),
+)
+const Leadership = lazy(() =>
+  import('./components/Leadership').then((m) => ({ default: m.Leadership })),
+)
+const Contact = lazy(() => import('./components/Contact').then((m) => ({ default: m.Contact })))
+const Footer = lazy(() => import('./components/Footer').then((m) => ({ default: m.Footer })))
+const ResumeModal = lazy(() =>
+  import('./components/ResumeModal').then((m) => ({ default: m.ResumeModal })),
+)
 
 export function App() {
   const [activeSection, setActiveSection] = useState('home')
@@ -41,7 +51,6 @@ export function App() {
     [showToast],
   )
 
-  // Check whether public/resume.pdf is actually present and valid PDF
   const checkResumeAvailability = useCallback(async () => {
     try {
       const response = await fetch(PROFILE.resumeUrl, { method: 'HEAD', cache: 'no-store' })
@@ -83,13 +92,12 @@ export function App() {
     })
   }, [resumeStatus, checkResumeAvailability, showToast])
 
-  // Track active section while scrolling
+  // Track active section while scrolling, observing lazy-mounted sections as they appear
   useEffect(() => {
+    const observed = new Set()
     const sectionIds = NAV_ITEMS.map((item) => item.id)
-    const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
-    if (!elements.length) return
 
-    const observer = new IntersectionObserver(
+    const intersectionObserver = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
@@ -104,8 +112,27 @@ export function App() {
       },
     )
 
-    elements.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
+    const observeSections = () => {
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id)
+        if (el && !observed.has(el)) {
+          observed.add(el)
+          intersectionObserver.observe(el)
+        }
+      })
+    }
+
+    observeSections()
+    const mutationObserver = new MutationObserver(observeSections)
+    const mainEl = document.querySelector('main')
+    if (mainEl) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true })
+    }
+
+    return () => {
+      mutationObserver.disconnect()
+      intersectionObserver.disconnect()
+    }
   }, [])
 
   useEffect(() => {
@@ -140,23 +167,31 @@ export function App() {
             onOpenResume={handleOpenResume}
             onMissingLink={handleMissingLink}
           />
-          <About />
-          <Skills />
-          <Projects onMissingLink={handleMissingLink} />
-          <Education />
-          <Certifications />
-          <Leadership />
-          <Contact onNotify={showToast} onMissingLink={handleMissingLink} />
+          <Suspense fallback={null}>
+            <About />
+            <Skills />
+            <Projects onMissingLink={handleMissingLink} />
+            <Education />
+            <Certifications />
+            <Leadership />
+            <Contact onNotify={showToast} onMissingLink={handleMissingLink} />
+          </Suspense>
         </main>
 
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
 
-        <ResumeModal
-          open={resumeOpen}
-          status={resumeStatus}
-          onClose={() => setResumeOpen(false)}
-          onDownload={handleDownloadResume}
-        />
+        {resumeOpen && (
+          <Suspense fallback={null}>
+            <ResumeModal
+              open={resumeOpen}
+              status={resumeStatus}
+              onClose={() => setResumeOpen(false)}
+              onDownload={handleDownloadResume}
+            />
+          </Suspense>
+        )}
 
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </div>

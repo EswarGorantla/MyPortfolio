@@ -1,9 +1,8 @@
 /**
  * Centralized portfolio data source.
  *
- * Update links marked with "// TODO: Replace with your actual ..." below.
- * Place your real resume PDF at: public/resume.pdf
- * All unprovided external URLs remain empty ("") so no fake URLs are ever shown or broken.
+ * All external URLs below are extracted from the uploaded resume PDF.
+ * Resume PDF is served from: public/resume.pdf
  */
 
 export const PROFILE = {
