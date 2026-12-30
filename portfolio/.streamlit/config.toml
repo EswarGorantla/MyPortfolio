@@ -1,0 +1,24 @@
+[theme]
+base = "dark"
+primaryColor = "#6366f1"
+backgroundColor = "#050507"
+secondaryBackgroundColor = "#0e1220"
+textColor = "#f4f4f6"
+linkColor = "#7dd3fc"
+borderColor = "#232a42"
+baseRadius = "14px"
+buttonRadius = "999px"
+showWidgetBorder = true
+linkUnderline = false
+baseFontSize = 16
+baseFontWeight = 400
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+
+[server]
+headless = true
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
